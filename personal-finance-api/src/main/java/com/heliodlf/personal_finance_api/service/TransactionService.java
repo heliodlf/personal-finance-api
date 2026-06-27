@@ -1,0 +1,49 @@
+package com.heliodlf.personal_finance_api.service;
+
+import com.heliodlf.personal_finance_api.model.Transaction;
+import com.heliodlf.personal_finance_api.repository.TransactionRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class TransactionService {
+
+    private final TransactionRepository repository;
+    public TransactionService(TransactionRepository repository) {
+        this.repository = repository;
+}
+
+    public Transaction criarTransaction(Transaction transaction) {
+        return repository.save(transaction);
+    }
+
+    public List<Transaction> listarTransactions() {
+        return repository.findAll();
+    }
+
+    public Transaction findTransactionById(Long id) {
+
+        return repository.findById(id)
+                .orElseThrow();
+    }
+
+    public void deleteTransactionById(Long id) {
+
+        repository.deleteById(id);
+    }
+
+    public Transaction updateTransaction(Long id, Transaction newTransaction) {
+
+        Transaction oldTransaction = findTransactionById(id);
+
+        oldTransaction.setDescription(newTransaction.getDescription());
+        oldTransaction.setAmount(newTransaction.getAmount());
+        oldTransaction.setType(newTransaction.getType());
+        oldTransaction.setCategory(newTransaction.getCategory());
+        oldTransaction.setDate(newTransaction.getDate());
+
+        return repository.save(oldTransaction);
+
+    }
+}

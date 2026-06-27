@@ -5,7 +5,7 @@ API REST para controle de finanças pessoais, desenvolvida com Java e Spring Boo
 ## Tecnologias
 
 - Java 17
-- Spring Boot 4
+- Spring Boot 3.3.5
 - Spring Data JPA
 - H2 Database (in-memory)
 - Maven
@@ -74,7 +74,10 @@ src/main/java/com/heliodlf/personal_finance_api/
 Em desenvolvimento — funcionalidades planejadas:
 
 - [x] Estrutura base do projeto
-- [x] Entidade `Transaction` com JPA
+- [x] Entidade `Transaction` e Banco H2 com JPA
+- [x] Camada de Repositório (`TransactionRepository`)
+- [x] Camada de Serviço (`TransactionService`)
+- [ ] Camada de Controle (`TransactionController`)
 - [ ] CRUD completo de transações
 - [ ] Endpoint `/saldo`
 - [ ] DTOs e validações
