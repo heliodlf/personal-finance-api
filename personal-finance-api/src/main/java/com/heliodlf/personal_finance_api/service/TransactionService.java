@@ -1,5 +1,8 @@
 package com.heliodlf.personal_finance_api.service;
 
+import java.math.BigDecimal;
+
+import com.heliodlf.personal_finance_api.model.TipoTransacao;
 import com.heliodlf.personal_finance_api.model.Transaction;
 import com.heliodlf.personal_finance_api.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
@@ -10,9 +13,10 @@ import java.util.List;
 public class TransactionService {
 
     private final TransactionRepository repository;
+
     public TransactionService(TransactionRepository repository) {
         this.repository = repository;
-}
+    }
 
     public Transaction criarTransaction(Transaction transaction) {
         return repository.save(transaction);
@@ -46,4 +50,25 @@ public class TransactionService {
         return repository.save(oldTransaction);
 
     }
+
+    public double calcularSaldo() {
+
+        List<Transaction> transactions = repository.findAll();
+
+        Double saldo = 0.0;
+
+        for (Transaction transaction : transactions) {
+
+            if (transaction.getType() == TipoTransacao.RECEITA) {
+
+                saldo += transaction.getAmount();
+            } else {
+
+                saldo -= transaction.getAmount();
+            }
+
+        }
+        return saldo;
+    }
+
 }

@@ -41,7 +41,7 @@ O console do banco H2 pode ser acessado em `http://localhost:8080/h2-console` co
 | POST | `/transacoes` | Cria uma nova transação |
 | PUT | `/transacoes/{id}` | Atualiza uma transação |
 | DELETE | `/transacoes/{id}` | Remove uma transação |
-| GET | `/saldo` | Retorna o saldo atual (receitas − despesas) |
+| GET | `/transacoes/saldo` | Retorna o saldo atual (receitas − despesas) |
 
 ## Exemplo de requisição
 
@@ -77,9 +77,9 @@ Em desenvolvimento — funcionalidades planejadas:
 - [x] Entidade `Transaction` e Banco H2 com JPA
 - [x] Camada de Repositório (`TransactionRepository`)
 - [x] Camada de Serviço (`TransactionService`)
-- [ ] Camada de Controle (`TransactionController`)
-- [ ] CRUD completo de transações
-- [ ] Endpoint `/saldo`
+- [x] Camada de Controle (`TransactionController`)
+- [x] CRUD completo de transações
+- [x] Endpoint `/saldo`
 - [ ] DTOs e validações
 - [ ] Tratamento de erros (respostas 404/400)
 
