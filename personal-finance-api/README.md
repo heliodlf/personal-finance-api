@@ -17,7 +17,7 @@ API REST para controle de finanças pessoais, desenvolvida com Java e Spring Boo
 
 ```bash
 # Clonar o repositório
-git clone https://github.com/HelioDLima/personal-finance-api.git
+git clone https://github.com/heliodlf/personal-finance-api.git
 cd personal-finance-api
 
 # Rodar o projeto
@@ -85,4 +85,4 @@ Em desenvolvimento — funcionalidades planejadas:
 
 ## Autor
 
-**Helio Lima** — [github.com/HelioDLima](https://github.com/HelioDLima)
+**Helio Lima** — [github.com/heliodlf](https://github.com/heliodlf)
