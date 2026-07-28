@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 
 @Entity
 public class Transaction {
@@ -23,7 +24,7 @@ public class Transaction {
     private String description;
 
     @NotNull(message = "Valor é obrigatório")
-    private Double amount;
+    private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     private TipoTransacao type;
@@ -51,11 +52,11 @@ public class Transaction {
         this.description = description;
     }
 
-    public Double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(Double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 

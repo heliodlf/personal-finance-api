@@ -23,7 +23,7 @@ public class TransactionController {
     }
 
     @GetMapping("/saldo")
-    public double saldo() {
+    public BigDecimal saldo() {
 
         return transactionService.calcularSaldo();
     }

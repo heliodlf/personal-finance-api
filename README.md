@@ -70,7 +70,7 @@ src/main/java/com/helio/financeapi
 | `POST` | `/transacoes` | Cria uma nova transação |
 | `PUT` | `/transacoes/{id}` | Atualiza uma transação |
 | `DELETE` | `/transacoes/{id}` | Remove uma transação |
-| `GET` | `/saldo` | Retorna saldo atual (receitas − despesas) |
+| `GET` | `/transacoes/saldo` | Retorna saldo atual (receitas − despesas) |
 
 ### Exemplo de JSON (POST):
 ```json
@@ -97,7 +97,7 @@ src/main/java/com/helio/financeapi
 ## ✅ Critério de Sucesso
 
 Ao final das 4 semanas, você terá:
-- [ ] API funcionando com todos os 5 endpoints
+- [x] API funcionando com todos os 5 endpoints
 - [ ] Testes realizados no Postman
 - [ ] Projeto publicado no GitHub com README profissional
 - [ ] Entendimento sólido de Spring Boot, JPA e REST

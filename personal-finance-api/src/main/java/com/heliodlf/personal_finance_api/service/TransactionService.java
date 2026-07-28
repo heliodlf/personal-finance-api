@@ -1,7 +1,7 @@
 package com.heliodlf.personal_finance_api.service;
 
 import java.math.BigDecimal;
-
+import com.heliodlf.personal_finance_api.exception.ResourceNotFoundException;
 import com.heliodlf.personal_finance_api.model.TipoTransacao;
 import com.heliodlf.personal_finance_api.model.Transaction;
 import com.heliodlf.personal_finance_api.repository.TransactionRepository;
@@ -29,7 +29,11 @@ public class TransactionService {
     public Transaction findTransactionById(Long id) {
 
         return repository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Transação não encontrada com id: " + id
+                        )
+                );
     }
 
     public void deleteTransactionById(Long id) {
@@ -51,23 +55,26 @@ public class TransactionService {
 
     }
 
-    public double calcularSaldo() {
+    public BigDecimal calcularSaldo() {
 
         List<Transaction> transactions = repository.findAll();
 
-        Double saldo = 0.0;
+        BigDecimal saldo = BigDecimal.ZERO;
 
         for (Transaction transaction : transactions) {
 
             if (transaction.getType() == TipoTransacao.RECEITA) {
 
-                saldo += transaction.getAmount();
+                saldo = saldo.add(transaction.getAmount());
+
             } else {
 
-                saldo -= transaction.getAmount();
+                saldo = saldo.subtract(transaction.getAmount());
+
             }
 
         }
+
         return saldo;
     }
 

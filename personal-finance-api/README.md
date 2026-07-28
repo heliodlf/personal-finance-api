@@ -1,88 +1,203 @@
-# Personal Finance API
+﻿# 📌 Personal Finance API
 
-API REST para controle de finanças pessoais, desenvolvida com Java e Spring Boot. Permite registrar receitas e despesas, consultar o saldo e gerenciar transações financeiras.
+API RESTful desenvolvida com **Java 17** e **Spring Boot 3.3.5** para gerenciamento de finanças pessoais. O projeto aplica boas práticas de desenvolvimento de software, incluindo arquitetura em camadas, tratamento global de exceções, validação de dados e o **Design Pattern Strategy** para cálculo de relatórios financeiros.
 
-## Tecnologias
+---
 
-- Java 17
-- Spring Boot 3.3.5
-- Spring Data JPA
-- H2 Database (in-memory)
-- Maven
-- Lombok
+## 🚀 Tecnologias Utilizadas
 
-## Como rodar localmente
+| Tecnologia | Versão / Descrição |
+|---|---|
+| Java | 17 |
+| Spring Boot | 3.3.5 |
+| Spring Data JPA | Persistência e abstração de repositórios |
+| Hibernate | ORM — implementação padrão do JPA |
+| H2 Database | Banco de dados em memória para desenvolvimento |
+| Maven | Gerenciamento de dependências e build |
+| Jakarta Bean Validation | Validação declarativa de dados de entrada |
+| Lombok | Geração de código boilerplate (opcional) |
+| BigDecimal | Precisão em cálculos monetários |
+| Strategy Pattern | Design Pattern para relatórios financeiros |
 
-**Pré-requisitos:** Java 17+ e Maven instalados.
+---
+
+## 📂 Estrutura do Projeto
+
+```
+src/main/java/com/heliodlf/personal_finance_api/
+│
+├── controller/        # Camada de apresentação — recebe e responde requisições HTTP
+├── exception/         # Tratamento global de exceções (@ControllerAdvice)
+├── model/             # Entidades JPA e enumerações
+├── repository/        # Interfaces de acesso a dados (Spring Data JPA)
+├── service/           # Regras de negócio
+└── strategy/          # Implementações do Design Pattern Strategy
+```
+
+---
+
+## ⚙️ Como Executar o Projeto
+
+**Pré-requisitos:** Java 17 e Maven instalados.
 
 ```bash
-# Clonar o repositório
+# 1. Clonar o repositório
 git clone https://github.com/heliodlf/personal-finance-api.git
+
+# 2. Acessar o diretório
 cd personal-finance-api
 
-# Rodar o projeto
+# 3. Executar a aplicação
 ./mvnw spring-boot:run
 ```
 
-A API estará disponível em `http://localhost:8080`.
+Após a inicialização, a API estará disponível em:
 
-O console do banco H2 pode ser acessado em `http://localhost:8080/h2-console` com:
-- **JDBC URL:** `jdbc:h2:mem:financedb`
-- **User:** `sa`
-- **Password:** _(em branco)_
+- **API:** `http://localhost:8080`
+- **H2 Console:** `http://localhost:8080/h2-console`
 
-## Endpoints
+> No H2 Console, utilize `jdbc:h2:mem:testdb` como JDBC URL, sem senha.
 
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/` | Verifica se a API está no ar |
-| GET | `/transacoes` | Lista todas as transações |
-| GET | `/transacoes/{id}` | Busca uma transação por ID |
-| POST | `/transacoes` | Cria uma nova transação |
-| PUT | `/transacoes/{id}` | Atualiza uma transação |
-| DELETE | `/transacoes/{id}` | Remove uma transação |
-| GET | `/transacoes/saldo` | Retorna o saldo atual (receitas − despesas) |
+---
 
-## Exemplo de requisição
+## 📌 Endpoints
+
+### Transações — `/transacoes`
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `GET` | `/transacoes` | Lista todas as transações |
+| `GET` | `/transacoes/{id}` | Busca uma transação por ID |
+| `POST` | `/transacoes` | Cadastra uma nova transação |
+| `PUT` | `/transacoes/{id}` | Atualiza uma transação existente |
+| `DELETE` | `/transacoes/{id}` | Remove uma transação por ID |
+| `GET` | `/transacoes/saldo` | Retorna o saldo atual (receitas − despesas) |
+
+### Relatórios — `/relatorios`
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `GET` | `/relatorios/receitas` | Retorna o total de receitas |
+| `GET` | `/relatorios/despesas` | Retorna o total de despesas |
+| `GET` | `/relatorios/saldo` | Retorna o saldo calculado via Strategy |
+
+---
+
+## 📥 Exemplo de Requisição
 
 **POST** `/transacoes`
 
 ```json
 {
-  "description": "Salário",
-  "amount": 3500.00,
+  "description": "Salário mensal",
+  "amount": 5000.00,
   "type": "RECEITA",
-  "category": "Trabalho",
-  "date": "2026-06-01"
+  "category": "Renda",
+  "date": "2025-07-01"
 }
 ```
 
-**Valores aceitos para `type`:** `RECEITA` ou `DESPESA`
+> O campo `type` aceita os valores `RECEITA` ou `DESPESA`.
 
-## Estrutura do projeto
+---
+
+## 📤 Exemplo de Resposta
+
+```json
+{
+  "id": 1,
+  "description": "Salário mensal",
+  "amount": 5000.00,
+  "type": "RECEITA",
+  "category": "Renda",
+  "date": "2025-07-01"
+}
+```
+
+---
+
+## 🏗 Arquitetura
+
+A aplicação segue o padrão de **arquitetura em camadas**, promovendo separação de responsabilidades e facilidade de manutenção:
 
 ```
-src/main/java/com/heliodlf/personal_finance_api/
-├── controller/     # Endpoints REST
-├── model/          # Entidades JPA e enums
-├── repository/     # Acesso ao banco de dados
-└── service/        # Regras de negócio
+Controller        ← Recebe requisições HTTP e retorna respostas
+    │
+    ▼
+Service           ← Orquestra as regras de negócio
+    │
+    ▼
+Strategy          ← Executa cálculos financeiros de forma intercambiável
+    │
+    ▼
+Repository        ← Abstrai o acesso ao banco de dados
+    │
+    ▼
+H2 Database       ← Armazena os dados em memória
 ```
 
-## Status do projeto
+---
 
-Em desenvolvimento — funcionalidades planejadas:
+## 🎯 Design Patterns
 
-- [x] Estrutura base do projeto
-- [x] Entidade `Transaction` e Banco H2 com JPA
-- [x] Camada de Repositório (`TransactionRepository`)
-- [x] Camada de Serviço (`TransactionService`)
-- [x] Camada de Controle (`TransactionController`)
-- [x] CRUD completo de transações
-- [x] Endpoint `/saldo`
-- [ ] DTOs e validações
-- [ ] Tratamento de erros (respostas 404/400)
+### Strategy Pattern
 
-## Autor
+A camada `strategy` implementa o **Strategy Pattern** para desacoplar os algoritmos de cálculo financeiro do serviço que os consome.
 
-**Helio Lima** — [github.com/heliodlf](https://github.com/heliodlf)
+| Classe | Responsabilidade |
+|---|---|
+| `TransactionStrategy` | Interface que define o contrato `calcular(List<Transaction>)` |
+| `ReceitaStrategy` | Implementação que soma todas as transações do tipo `RECEITA` |
+| `DespesaStrategy` | Implementação que soma todas as transações do tipo `DESPESA` |
+| `SaldoStrategy` | Reutiliza `ReceitaStrategy` e `DespesaStrategy` para calcular o saldo líquido |
+| `FinancialReportService` | Consome as estratégias para gerar relatórios financeiros |
+
+**Benefícios obtidos:**
+
+- **Baixo acoplamento** — o serviço depende da abstração, não das implementações concretas
+- **Extensibilidade** — novos tipos de cálculo podem ser adicionados sem alterar o código existente
+- **Manutenção simplificada** — cada algoritmo é isolado em sua própria classe
+- **Adesão ao princípio Open/Closed (SOLID)** — aberto para extensão, fechado para modificação
+
+---
+
+## ✅ Funcionalidades
+
+- [x] Cadastro de receitas
+- [x] Cadastro de despesas
+- [x] Listagem de transações
+- [x] Busca por ID
+- [x] Atualização de transações
+- [x] Remoção de transações
+- [x] Cálculo de saldo
+- [x] Relatório de receitas
+- [x] Relatório de despesas
+- [x] Relatório de saldo
+- [x] Validação de dados de entrada
+- [x] Tratamento global de exceções
+- [x] Strategy Pattern
+
+---
+
+## 📈 Próximas Melhorias
+
+| # | Melhoria |
+|---|---|
+| 1 | Documentação interativa com **Swagger / OpenAPI** |
+| 2 | **Testes Unitários** com JUnit 5 e Mockito |
+| 3 | Autenticação e autorização com **Spring Security + JWT** |
+| 4 | Containerização com **Docker** |
+| 5 | Migração para banco de dados relacional (**MySQL / PostgreSQL**) |
+| 6 | **Deploy** em ambiente de nuvem (Railway, Render ou AWS) |
+
+---
+
+## 👨‍💻 Autor
+
+**Helio Lima**
+
+[![GitHub](https://img.shields.io/badge/GitHub-heliodlf-181717?style=flat&logo=github)](https://github.com/heliodlf)
+
+---
+
+> Este projeto foi desenvolvido com foco no estudo de **arquitetura em camadas**, **APIs REST** e **aplicação de Design Patterns** utilizando o ecossistema Spring Boot. O objetivo é consolidar boas práticas de engenharia de software em um contexto realista e progressivo.
