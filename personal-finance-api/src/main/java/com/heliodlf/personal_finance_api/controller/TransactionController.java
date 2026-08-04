@@ -1,12 +1,24 @@
 package com.heliodlf.personal_finance_api.controller;
 
+import com.heliodlf.personal_finance_api.dto.SaldoResponseDTO;
+import com.heliodlf.personal_finance_api.dto.TransactionResponseDTO;
+import com.heliodlf.personal_finance_api.dto.TransactionRequestDTO;
 import com.heliodlf.personal_finance_api.service.TransactionService;
+import com.heliodlf.personal_finance_api.mapper.TransactionMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.heliodlf.personal_finance_api.model.Transaction;
 
 import java.math.BigDecimal;
 import java.util.List;
 @CrossOrigin(origins="*")
+@Tag(
+        name = "Transações",
+        description = "Gerenciamento das transações financeiras"
+)
 @RestController
 @RequestMapping("/transacoes")
 
@@ -17,40 +29,66 @@ public class TransactionController {
         this.transactionService = transactionService;
     }
     @GetMapping
-    public List<Transaction> listar() {
+    @Operation(summary = "Lista todas as transações")
+    public List<TransactionResponseDTO> listar(){
 
-        return transactionService.listarTransactions();
+        List<Transaction> transactions = transactionService.listarTransactions();
+
+        return TransactionMapper.toResponseList(transactions);
     }
 
     @GetMapping("/saldo")
-    public BigDecimal saldo() {
+    @Operation(summary = "Calcula o saldo atual")
+    public ResponseEntity<SaldoResponseDTO> saldo(){
 
-        return transactionService.calcularSaldo();
+        BigDecimal saldo = transactionService.calcularSaldo();
+
+        return ResponseEntity.ok(
+                new SaldoResponseDTO(saldo));
     }
 
     @GetMapping("/{id}")
-    public Transaction findTransactionById(@PathVariable Long id) {
+    @Operation(summary = "Busca uma transação pelo ID")
+    public TransactionResponseDTO findTransactionById(@PathVariable("id") Long id){
 
-        return transactionService.findTransactionById(id);
+        Transaction transaction = transactionService.findTransactionById(id);
+
+        return TransactionMapper.toResponse(transaction);
     }
 
     @PostMapping
-    public Transaction criar(@RequestBody Transaction transaction) {
+    @Operation(summary = "Cria uma nova transação")
+    public ResponseEntity<TransactionResponseDTO> criar(
+            @Valid @RequestBody TransactionRequestDTO dto) {
 
-        return transactionService.criarTransaction(transaction);
+        Transaction transaction = TransactionMapper.toEntity(dto);
+
+        Transaction salva = transactionService.criarTransaction(transaction);
+
+        return ResponseEntity
+                .status(201)
+                .body(TransactionMapper.toResponse(salva));
     }
 
     @PutMapping("/{id}")
-    public Transaction atualizar(@PathVariable Long id, @RequestBody Transaction transaction) {
+    @Operation(summary = "Atualiza uma transação existente")
+    public TransactionResponseDTO atualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody TransactionRequestDTO dto){
 
-        return transactionService.updateTransaction(id, transaction);
+        Transaction atualizada = transactionService.updateTransaction(id, dto);
+
+        return TransactionMapper.toResponse(atualizada);
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Remove uma transação")
 
-    public void deletar(@PathVariable Long id) {
+    public ResponseEntity<Void> deletar(@PathVariable Long id){
 
         transactionService.deleteTransactionById(id);
+
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -98,6 +98,6 @@ src/main/java/com/helio/financeapi
 
 Ao final das 4 semanas, você terá:
 - [x] API funcionando com todos os 5 endpoints
-- [ ] Testes realizados no Postman
-- [ ] Projeto publicado no GitHub com README profissional
-- [ ] Entendimento sólido de Spring Boot, JPA e REST
+- [x] Testes realizados no Postman
+- [x] Projeto publicado no GitHub com README profissional
+- [x] Entendimento sólido de Spring Boot, JPA e REST

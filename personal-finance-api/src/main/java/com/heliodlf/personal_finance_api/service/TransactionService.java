@@ -1,6 +1,8 @@
 package com.heliodlf.personal_finance_api.service;
 
 import java.math.BigDecimal;
+
+import com.heliodlf.personal_finance_api.dto.TransactionRequestDTO;
 import com.heliodlf.personal_finance_api.exception.ResourceNotFoundException;
 import com.heliodlf.personal_finance_api.model.TipoTransacao;
 import com.heliodlf.personal_finance_api.model.Transaction;
@@ -38,21 +40,22 @@ public class TransactionService {
 
     public void deleteTransactionById(Long id) {
 
-        repository.deleteById(id);
+        Transaction transaction = findTransactionById(id);
+
+        repository.delete(transaction);
     }
 
-    public Transaction updateTransaction(Long id, Transaction newTransaction) {
+    public Transaction updateTransaction(Long id, TransactionRequestDTO dto){
 
-        Transaction oldTransaction = findTransactionById(id);
+        Transaction transaction = findTransactionById(id);
 
-        oldTransaction.setDescription(newTransaction.getDescription());
-        oldTransaction.setAmount(newTransaction.getAmount());
-        oldTransaction.setType(newTransaction.getType());
-        oldTransaction.setCategory(newTransaction.getCategory());
-        oldTransaction.setDate(newTransaction.getDate());
+        transaction.setDescription(dto.getDescription());
+        transaction.setAmount(dto.getAmount());
+        transaction.setType(dto.getType());
+        transaction.setCategory(dto.getCategory());
+        transaction.setDate(dto.getDate());
 
-        return repository.save(oldTransaction);
-
+        return  repository.save(transaction);
     }
 
     public BigDecimal calcularSaldo() {
