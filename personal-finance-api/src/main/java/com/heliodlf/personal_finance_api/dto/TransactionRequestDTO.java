@@ -3,6 +3,7 @@ package com.heliodlf.personal_finance_api.dto;
 import com.heliodlf.personal_finance_api.model.TipoTransacao;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ public class TransactionRequestDTO {
     private String description;
 
     @NotNull(message = "Valor é obrigatório")
+    @Positive(message = "Valor deve ser maior que zero")
     private BigDecimal amount;
 
     @NotNull(message = "Tipo é obrigatório")

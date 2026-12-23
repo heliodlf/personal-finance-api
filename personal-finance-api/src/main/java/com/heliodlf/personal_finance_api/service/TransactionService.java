@@ -1,26 +1,30 @@
 package com.heliodlf.personal_finance_api.service;
 
-import java.math.BigDecimal;
-
 import com.heliodlf.personal_finance_api.dto.TransactionRequestDTO;
 import com.heliodlf.personal_finance_api.exception.ResourceNotFoundException;
-import com.heliodlf.personal_finance_api.model.TipoTransacao;
+import com.heliodlf.personal_finance_api.mapper.TransactionMapper;
 import com.heliodlf.personal_finance_api.model.Transaction;
 import com.heliodlf.personal_finance_api.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
 public class TransactionService {
 
     private final TransactionRepository repository;
+    private final FinancialReportService financialReportService;
 
-    public TransactionService(TransactionRepository repository) {
+    public TransactionService(
+            TransactionRepository repository,
+            FinancialReportService financialReportService) {
         this.repository = repository;
+        this.financialReportService = financialReportService;
     }
 
     public Transaction criarTransaction(Transaction transaction) {
+        validarTransacao(transaction);
         return repository.save(transaction);
     }
 
@@ -45,40 +49,30 @@ public class TransactionService {
         repository.delete(transaction);
     }
 
-    public Transaction updateTransaction(Long id, TransactionRequestDTO dto){
+    public Transaction updateTransaction(Long id, TransactionRequestDTO dto) {
 
         Transaction transaction = findTransactionById(id);
 
-        transaction.setDescription(dto.getDescription());
-        transaction.setAmount(dto.getAmount());
-        transaction.setType(dto.getType());
-        transaction.setCategory(dto.getCategory());
-        transaction.setDate(dto.getDate());
+        TransactionMapper.updateEntity(transaction, dto);
+        validarTransacao(transaction);
 
-        return  repository.save(transaction);
+        return repository.save(transaction);
     }
 
     public BigDecimal calcularSaldo() {
+        return financialReportService.calcularSaldo();
+    }
 
-        List<Transaction> transactions = repository.findAll();
-
-        BigDecimal saldo = BigDecimal.ZERO;
-
-        for (Transaction transaction : transactions) {
-
-            if (transaction.getType() == TipoTransacao.RECEITA) {
-
-                saldo = saldo.add(transaction.getAmount());
-
-            } else {
-
-                saldo = saldo.subtract(transaction.getAmount());
-
-            }
-
+    private void validarTransacao(Transaction transaction) {
+        if (transaction == null) {
+            throw new IllegalArgumentException("Transação não pode ser nula");
         }
-
-        return saldo;
+        if (transaction.getAmount() == null || transaction.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Valor deve ser maior que zero");
+        }
+        if (transaction.getType() == null) {
+            throw new IllegalArgumentException("Tipo da transação é obrigatório");
+        }
     }
 
 }

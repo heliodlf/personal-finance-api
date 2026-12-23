@@ -2,7 +2,7 @@
 
 > **Projeto de Desafio DIO (Digital Innovation One)**
 > 
-> API RESTful inteligente para gerenciamento de finanças pessoais desenvolvida com **Java 17+**, **Spring Boot 3.3.5** e **Spring AI**. O sistema oferece suporte completo a cadastros e relatórios financeiros, consulta e automação via Inteligência Artificial Generativa em linguagem natural (texto e áudio) e execução autônoma de funções no sistema (Function Calling).
+> API RESTful inteligente para gerenciamento de finanças pessoais desenvolvida com **Java 25**, **Spring Boot 4.0.5** e **Spring AI**. O sistema oferece suporte completo a cadastros e relatórios financeiros, consulta e automação via Inteligência Artificial Generativa em linguagem natural (texto e áudio) e execução autônoma de funções no sistema (Function Calling).
 
 ---
 
@@ -34,7 +34,7 @@ A **Personal Finance API** é uma solução completa para controle financeiro pe
 ## ⚙️ 2. Como Executar a Aplicação
 
 ### 📋 Pré-requisitos
-- **Java 17** (ou superior) instalado.
+- **Java 25** instalado.
 - **Maven 3.8+** (ou utilizar o wrapper `./mvnw` fornecido no repositório).
 - **Python 3.x com OpenAI Whisper** (opcional para o recurso de transcrição de áudio):
   ```bash
@@ -112,8 +112,8 @@ Partindo do projeto base de API financeiro, as seguintes **evoluções principai
 
 | Tecnologia | Versão / Função |
 |---|---|
-| **Java** | 17+ (Linguagem Principal) |
-| **Spring Boot** | 3.3.5 (Framework Web REST) |
+| **Java** | 25 (Linguagem Principal) |
+| **Spring Boot** | 4.0.5 (Framework Web REST) |
 | **Spring AI** | 2.0.1 (Integração com LLMs e Function Calling) |
 | **Ollama / Llama 3.1** | Modelo LLM local para raciocínio e execução de ferramentas |
 | **OpenAI Whisper** | Transcrição de áudio e fala para texto em PT-BR |
@@ -172,12 +172,24 @@ Você pode testar todos os fluxos utilizando o **Swagger UI**, **Postman**, **In
 ### 🔹 Fluxo 2: Assistente Inteligente por Texto (Spring AI)
 
 1. **Consultar Saldo em Linguagem Natural**:
-   - **GET** `/ia?pergunta=Qual é o meu saldo atual?`
-   - **Funcionamento**: A IA identifica a intenção, dispara automaticamente a função `consultarSaldo()` via `@Tool` e responde com o saldo real do banco H2.
+   - **POST** `/ia`
+   - **Body (JSON)**:
+     ```json
+     {
+       "pergunta": "Qual é o meu saldo atual?"
+     }
+     ```
+   - **Funcionamento**: A IA identifica a intenção, dispara automaticamente a função `consultarSaldo()` via `@Tool` e responde em JSON (`{ "resposta": "..." }`) com o saldo real do banco H2.
 
 2. **Cadastrar Transação via IA**:
-   - **GET** `/ia?pergunta=Cadastre uma despesa de 50 reais com Uber hoje`
-   - **Funcionamento**: A IA interpreta os parâmetros, executa `cadastrarTransacao(descricao="Uber", valor=50.0, tipo=DESPESA, category="Transporte", data=2025-07-02)` e retorna a confirmação com o ID gerado.
+   - **POST** `/ia`
+   - **Body (JSON)**:
+     ```json
+     {
+       "pergunta": "Cadastre uma despesa de 50 reais com Uber hoje"
+     }
+     ```
+   - **Funcionamento**: A IA interpreta os parâmetros (usando a data atual injetada no System Prompt), executa `cadastrarTransacao(descricao="Uber", valor=50.0, tipo=DESPESA, categoria="Transporte", data=...)` e retorna a confirmação em JSON com o ID gerado.
 
 ---
 
@@ -187,11 +199,12 @@ Você pode testar todos os fluxos utilizando o **Swagger UI**, **Postman**, **In
    - **POST** `/ia/audio`
    - **Header**: `Content-Type: multipart/form-data`
    - **Body (Form-Data)**: `arquivo` -> selecione um arquivo de áudio (ex: `comando_voz.wav`) gravado com a frase: *"Cadastre uma receita de 1000 reais de bônus no dia 2025-07-05"*.
-   - **Resposta Esperada**:
-     ```text
-     Transcrição: Cadastre uma receita de 1000 reais de bônus no dia 2025-07-05
-
-     Resposta: Transação cadastrada com sucesso. ID: 3
+   - **Resposta Esperada (JSON)**:
+     ```json
+     {
+       "transcricao": "Cadastre uma receita de 1000 reais de bônus no dia 2025-07-05",
+       "resposta": "Transação cadastrada com sucesso. ID: 3"
+     }
      ```
 
 ---
@@ -248,7 +261,11 @@ curl -X POST http://localhost:8080/transacoes \
 
 #### 2. Pergunta por Texto ao Agente de IA
 ```bash
-curl -X GET "http://localhost:8080/ia?pergunta=Quanto%20eu%20tenho%20de%20saldo%20e%20quais%20s%C3%A3o%20minhas%20receitas?"
+curl -X POST http://localhost:8080/ia \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pergunta": "Quanto eu tenho de saldo e quais são minhas receitas?"
+  }'
 ```
 
 #### 3. Pergunta por Áudio
